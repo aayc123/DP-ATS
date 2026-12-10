@@ -1,0 +1,53 @@
+{
+  "symbolic_proof": {
+    "sympy_version": "1.14.0",
+    "case1_prev_adj_ge_prefix_diff": "0",
+    "case2_prev_adj_lt_prefix_diff": "0",
+    "condition": "lam >= 0",
+    "proved_quantity": "optimal transition value over the reals",
+    "proven_exact": true,
+    "subtlety_note": "Although pm[i] = max(prev[0..i-1]) includes j=i-1, for any lambda >= 0 we have prev[i-1] - lambda <= prev[i-1] = val_adj[i], and the branch use_adj = (val_adj >= val_gap) strictly selects j=i-1 whenever adjacent is optimal or tied."
+  },
+  "tied_optimum_example": {
+    "scores": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "budget": 2,
+    "penalty": 0,
+    "reference_indices": [
+      0,
+      2
+    ],
+    "optimized_indices": [
+      1,
+      2
+    ],
+    "optimal_value": 1
+  },
+  "exhaustive_small_instances": {
+    "n_range": "1..10",
+    "penalties": [
+      0.0,
+      0.05,
+      0.5,
+      2.0,
+      10.0
+    ],
+    "score_families_per_n": 8,
+    "total_exhaustive_cases": 2200,
+    "all_globally_optimal": true,
+    "exact_index_matches": 2125,
+    "different_indices_within_objective_tolerance": 75
+  },
+  "randomized_property_tests": {
+    "trials": 500,
+    "n_range": "12..128",
+    "max_objective_abs_diff": 3.552713678800501e-15,
+    "objective_atol": 1e-09,
+    "all_objective_equivalent": true,
+    "exact_index_matches": 456,
+    "different_indices_within_objective_tolerance": 44
+  }
+}

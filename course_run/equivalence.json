@@ -1,0 +1,12 @@
+{
+  "qasper": {
+    "pairs": 16,
+    "same_positions": 16,
+    "same_output": 16
+  },
+  "hotpotqa": {
+    "pairs": 16,
+    "same_positions": 16,
+    "same_output": 16
+  }
+}

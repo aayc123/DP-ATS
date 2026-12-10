@@ -1,0 +1,50 @@
+[
+  {
+    "task": "multifieldqa_zh",
+    "n": 8,
+    "gain": 11.163086357674942,
+    "wins": 3,
+    "ties": 4,
+    "losses": 1
+  },
+  {
+    "task": "lcc",
+    "n": 8,
+    "gain": 10.375,
+    "wins": 2,
+    "ties": 3,
+    "losses": 3
+  },
+  {
+    "task": "samsum",
+    "n": 8,
+    "gain": 1.8920904058773207,
+    "wins": 5,
+    "ties": 0,
+    "losses": 3
+  },
+  {
+    "task": "multifieldqa_en",
+    "n": 8,
+    "gain": 0.980100733475854,
+    "wins": 1,
+    "ties": 5,
+    "losses": 2
+  },
+  {
+    "task": "dureader",
+    "n": 8,
+    "gain": -1.865330295122741,
+    "wins": 3,
+    "ties": 0,
+    "losses": 5
+  },
+  {
+    "task": "repobench-p",
+    "n": 8,
+    "gain": -12.875,
+    "wins": 3,
+    "ties": 2,
+    "losses": 3
+  }
+]

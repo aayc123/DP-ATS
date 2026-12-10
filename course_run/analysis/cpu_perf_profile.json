@@ -1,0 +1,145 @@
+{
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8558",
+  "pinned_cpu": 36,
+  "python": "3.10.19 (main, Oct 21 2025, 16:43:05) [GCC 11.2.0]",
+  "numpy": "1.26.4",
+  "scaling": [
+    {
+      "n_chunks": 64,
+      "budget": 20,
+      "approx_tokens": 2048,
+      "ref_p50_ms": 2.684,
+      "fast_p50_ms": 0.6054,
+      "speedup": 4.43,
+      "indices_equal": true,
+      "scores_sha256": "debd3f42d91466c3da2d93a1088655f11c2bfe42be8398915dd6cdee9e642842"
+    },
+    {
+      "n_chunks": 128,
+      "budget": 39,
+      "approx_tokens": 4096,
+      "ref_p50_ms": 20.4718,
+      "fast_p50_ms": 1.6167,
+      "speedup": 12.66,
+      "indices_equal": true,
+      "scores_sha256": "20acc37b856d3f3fb17cee4ef18c9fa2d13330343ee0e555fadfd1516810e2a7"
+    },
+    {
+      "n_chunks": 256,
+      "budget": 77,
+      "approx_tokens": 8192,
+      "ref_p50_ms": 164.5838,
+      "fast_p50_ms": 5.111,
+      "speedup": 32.2,
+      "indices_equal": true,
+      "scores_sha256": "8e9c9c7f08413142db28cc986f22ff04b2fdb9dac21e250955933757bbd44625"
+    },
+    {
+      "n_chunks": 512,
+      "budget": 154,
+      "approx_tokens": 16384,
+      "ref_p50_ms": 1409.0066,
+      "fast_p50_ms": 18.0564,
+      "speedup": 78.03,
+      "indices_equal": true,
+      "scores_sha256": "996044a93415922b56f8ebeb0d66e20eaf85902e4eacf261b2b789a5d2a9a882"
+    },
+    {
+      "n_chunks": 1024,
+      "budget": 308,
+      "approx_tokens": 32768,
+      "ref_p50_ms": 11459.6851,
+      "fast_p50_ms": 66.2322,
+      "speedup": 173.02,
+      "indices_equal": true,
+      "scores_sha256": "5952f4882a97376d524140f289ea116be100e1e37be89f3f9afc24fd4803524f"
+    },
+    {
+      "n_chunks": 1833,
+      "budget": 549,
+      "approx_tokens": 58656,
+      "ref_p50_ms": 66694.7432,
+      "fast_p50_ms": 204.1805,
+      "speedup": 326.65,
+      "indices_equal": true,
+      "scores_sha256": "c6d332b59a80f8dfe347d20dc110b88b3e560da0a54e9a3060af513d8cfa9761"
+    }
+  ],
+  "perf_profile_16k": {
+    "n_chunks": 512,
+    "budget": 154,
+    "approx_tokens": 16384,
+    "penalty": 0.05,
+    "pinned_cpu": 36,
+    "startup_baseline_counters": {
+      "task_clock": 4329.77,
+      "context_switches": 76.0,
+      "cpu_migrations": 0.0,
+      "page_faults": 177707.0,
+      "cycles": 12956625479.0,
+      "instructions": 23317708397.0,
+      "branches": 4981308132.0,
+      "branch_misses": 92251441.0,
+      "cache_references": 130640404.0,
+      "cache_misses": 30007098.0,
+      "L1_dcache_loads": 6483693985.0,
+      "L1_dcache_load_misses": 219140712.0
+    },
+    "solvers": {
+      "dp-ref": {
+        "iters": 2,
+        "per_call_counters": {
+          "task_clock": 1413.29,
+          "context_switches": 0.0,
+          "cpu_migrations": 0.0,
+          "page_faults": 32321.5,
+          "cycles": 4226688974.0,
+          "instructions": 20604344785.5,
+          "branches": 3754795149.0,
+          "branch_misses": 4434980.5,
+          "cache_references": 459607.5,
+          "cache_misses": 0.0,
+          "L1_dcache_loads": 6587526840.0,
+          "L1_dcache_load_misses": 34774516.0
+        },
+        "cpi": 0.2051358108205639,
+        "ipc": 4.874819252669241,
+        "branch_miss_rate_pct": 0.11811511211686611,
+        "branch_mpki": 0.21524491781563718,
+        "llc_miss_rate_pct": 0.0,
+        "llc_mpki": 0.0,
+        "l1d_miss_rate_pct": 0.5278842400891075,
+        "l1d_mpki": 1.687727339161595,
+        "task_clock_ms_per_call": 1413.29
+      },
+      "dp-fast": {
+        "iters": 100,
+        "per_call_counters": {
+          "task_clock": 17.721399999999996,
+          "context_switches": 0.0,
+          "cpu_migrations": 0.0,
+          "page_faults": 259.17,
+          "cycles": 53058239.36,
+          "instructions": 210299699.51,
+          "branches": 44050305.75,
+          "branch_misses": 50265.83,
+          "cache_references": 1036.54,
+          "cache_misses": 0.0,
+          "L1_dcache_loads": 59551555.16,
+          "L1_dcache_load_misses": 296730.18
+        },
+        "cpi": 0.25229821765616467,
+        "ipc": 3.963563473772983,
+        "branch_miss_rate_pct": 0.11411005927013344,
+        "branch_mpki": 0.23901998013843953,
+        "llc_miss_rate_pct": 0.0,
+        "llc_mpki": 0.0,
+        "l1d_miss_rate_pct": 0.4982744433839904,
+        "l1d_mpki": 1.410987180159476,
+        "task_clock_ms_per_call": 17.721399999999996
+      }
+    },
+    "instruction_reduction_ratio": 97.97610188463555,
+    "cycle_reduction_ratio": 79.6613122671095
+  }
+}

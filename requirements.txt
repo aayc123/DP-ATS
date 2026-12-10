@@ -1,0 +1,9 @@
+-c course_run/environment.txt
+numpy
+sympy
+matplotlib
+jieba
+setuptools
+fuzzywuzzy
+python-Levenshtein
+rouge

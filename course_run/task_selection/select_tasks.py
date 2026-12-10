@@ -1,0 +1,81 @@
+"""Build fixed splits, shortlist by screening scores, and evaluate held-out prompts."""
+import argparse
+import csv
+import hashlib
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+from statistics import mean, median
+
+HERE = Path(__file__).resolve().parent
+TASKS = {"lcc": ("code_sim_score", 64), "repobench-p": ("code_sim_score", 64),
+         "samsum": ("rouge_score", 128), "multifieldqa_en": ("qa_f1_score", 64),
+         "multifieldqa_zh": ("qa_f1_zh_score", 64), "dureader": ("rouge_zh_score", 128)}
+
+def load_rows(path):
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+
+def save_rows(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+
+
+def score(split, modes):
+    import metrics
+    folder = HERE / split
+    samples = {(r["task"],r["id"]): r for r in load_rows(folder / "inputs.jsonl") if r["role"] == "test"}
+    pairs = defaultdict(dict)
+    summaries = {}
+    for mode in modes:
+        observed = set()
+        for rec in load_rows(folder / f"results-{mode}.jsonl"):
+            if rec["role"] == "warmup":
+                continue
+            key = (rec["task"],rec["id"])
+            row = samples[key]
+            assert key not in observed and rec["mode"] == mode and rec["input_sha256"] == row["input_sha256"]
+            observed.add(key)
+            predict = rec["output"]
+            if rec["task"] == "samsum":
+                predict = predict.lstrip("\n").split("\n")[0]
+            fn = getattr(metrics, TASKS[row["task"]][0])
+            quality = 100 * max(fn(predict, answer) for answer in row["answers"])
+            pairs[key][mode] = (rec, quality)
+        assert observed == set(samples)
+        for task in sorted({t for t,_ in samples}):
+            batch = [entries[mode] for (t,_),entries in pairs.items() if t == task]
+            summaries[task,mode] = dict(task=task, mode=mode, metric=TASKS[task][0], n=len(batch),
+                                        quality=mean(s for _,s in batch),
+                                        ttft_p50_ms=median(r["ttft_ms"] for r,_ in batch),
+                                        dp_p50_ms=median(r["dp_ms"] for r,_ in batch) if mode.startswith("dp-") else None,
+                                        kept_pct=100*sum(r["kept"] for r,_ in batch)/sum(r["input_tokens"] for r,_ in batch))
+    with (folder / "summary.csv").open("w") as f:
+        writer = csv.DictWriter(f, fieldnames=list(next(iter(summaries.values()))))
+        writer.writeheader()
+        writer.writerows(summaries.values())
+    comparisons = []
+    detail = []
+    for task in sorted({t for t,_ in samples}):
+        changes = []
+        for (t,idx), entries in pairs.items():
+            if t != task:
+                continue
+            item = {m:s for m,(_,s) in entries.items()}
+            delta = item["dp-fast"] - item["topk"]
+            changes.append(delta)
+            detail.append(dict(task=t, id=idx, scores=item, dp_minus_topk=delta))
+            if "dp-ref" in modes:
+                old, fast = (entries[m][0] for m in ("dp-ref","dp-fast"))
+                assert old["indices_sha256"] == fast["indices_sha256"] and old["output_ids"] == fast["output_ids"]
+        comparisons.append(dict(task=task, n=len(changes), gain=mean(changes),
+                                wins=sum(d > 1e-8 for d in changes), ties=sum(abs(d)<=1e-8 for d in changes),
+                                losses=sum(d < -1e-8 for d in changes)))
+    comparisons.sort(key=lambda r: (-r["gain"], r["task"]))
+    save_rows(folder / "paired.jsonl", detail)
+    (folder / "comparisons.json").write_text(json.dumps(comparisons, indent=2))
+    print(split, comparisons, flush=True)
+    return comparisons
+
+

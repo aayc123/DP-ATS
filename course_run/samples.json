@@ -1,0 +1,189 @@
+[
+  {
+    "task": "qasper",
+    "id": "715229da03cdd7077f0ea02c5b4f67489abe24d42e4ece22",
+    "role": "warmup",
+    "input_tokens": 6073,
+    "answers": [
+      "A semi-character based RNN (ScRNN) treats the first and last characters individually, and is agnostic to the ordering of the internal characters",
+      "processes a sentence of words with misspelled characters, predicting the correct words at each step"
+    ],
+    "input_sha256": "59d0f695880280dfd5760909e1375e1e195ecf3baf9ec37e4918efe7e5b41b1e"
+  },
+  {
+    "task": "qasper",
+    "id": "51b9066a5f2845e2fdf0d1dcde6833f70ae49ed01aa306db",
+    "role": "test",
+    "input_tokens": 3356,
+    "answers": [
+      "English",
+      "Simple English"
+    ],
+    "input_sha256": "96fed3d0cdf365e25f09ed31a722a31a17f16183412dee56af243d03fda4ed46"
+  },
+  {
+    "task": "qasper",
+    "id": "fe6e5087f91071369646d9d868d784a290d0d13013292b61",
+    "role": "test",
+    "input_tokens": 4682,
+    "answers": [
+      "Friends TV sitcom, Facebook messenger chats"
+    ],
+    "input_sha256": "60c99be341247fbc6521a28d0878829f88a686d3fea1bb453ef7ace0c2c09b8a"
+  },
+  {
+    "task": "qasper",
+    "id": "0ce1ee7ab0f1557704a9d7f937e6f5182c665687a3e2b0d9",
+    "role": "test",
+    "input_tokens": 3356,
+    "answers": [
+      "training set has 89,042 sentence pairs, and the test set has 100 pairs, training set contains 296,402, 2,000 for development and 359 for testing",
+      "WikiSmall  89 142 sentence pair and  WikiLarge 298 761 sentence pairs. "
+    ],
+    "input_sha256": "8e1edc99bb2ae392f69dcac1c43efcb8ae1a676928de50eb51317b96f5e0966c"
+  },
+  {
+    "task": "qasper",
+    "id": "072d3de1a7122730a13a31db3eede4113af2d920814f0aaa",
+    "role": "test",
+    "input_tokens": 5846,
+    "answers": [
+      "Answer with content missing: (Evaluation Metrics section) Precision, Recall, F1-scores, Strict match, METEOR, ROUGE-2"
+    ],
+    "input_sha256": "02711437a752d19235d43c94abbbe63c6895cab9cde8a4f7f4b40db612441510"
+  },
+  {
+    "task": "qasper",
+    "id": "7e339da53449dbd58a1e815d55e440e712af6a1950f342b7",
+    "role": "test",
+    "input_tokens": 5255,
+    "answers": [
+      "Unanswerable",
+      "Answer with content missing: (Parent subsections) combine precisions for n-gram orders 1-4"
+    ],
+    "input_sha256": "ff5c6b99cb22432b5d72dab5d6d84afc4426b4141bb361b3db2828f8359125b5"
+  },
+  {
+    "task": "qasper",
+    "id": "b72f9154e71c03d0403e06e50063325961ea2ad27c245763",
+    "role": "test",
+    "input_tokens": 4798,
+    "answers": [
+      "(1) the time the patient has been experiencing the symptom, (2) activities that trigger the symptom (to occur or worsen), (3) the extent of seriousness, (4) the frequency occurrence of the symptom, and (5) the location of symptom, No Answer",
+      "the time the patient has been experiencing the symptom, activities that trigger the symptom, the extent of seriousness, the frequency occurrence of the symptom, the location of symptom, 9 symptoms"
+    ],
+    "input_sha256": "4dd1c8214174eff25275e0193b843e67d31e756374a8ee7353b3c0f0303e4f46"
+  },
+  {
+    "task": "qasper",
+    "id": "ea58638e132307bb3f2c24abeb0e2d07eaf162e3e1d12b57",
+    "role": "test",
+    "input_tokens": 5297,
+    "answers": [
+      "Unanswerable",
+      "Unanswerable"
+    ],
+    "input_sha256": "0832167bb236110d6b7ec4b792567ece5299fd472148d08e9e89a1e924d26b98"
+  },
+  {
+    "task": "qasper",
+    "id": "f028740d1aa46f5337578cc37bb55f6c8ac0864856b26096",
+    "role": "test",
+    "input_tokens": 6907,
+    "answers": [
+      "answer questions by obtaining information from KB tuples ",
+      "hierarchical matching between questions and relations with residual learning"
+    ],
+    "input_sha256": "64a5f26b5fe2d923e87972371383b64ae8a10245ba72417ae00b4e850af7458a"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "780b1664552881f2c14a0d943e746855f83709a5399bb4aa",
+    "role": "warmup",
+    "input_tokens": 14262,
+    "answers": [
+      "Shari Shattuck"
+    ],
+    "input_sha256": "1dad1be5d0db205baff718de9da6ed12d3db6571357de87b5ff1a575026ebde8"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "e0a5da9581af9a4a573423cbdcf207c5436dc35ff8a9d380",
+    "role": "test",
+    "input_tokens": 11462,
+    "answers": [
+      "an acting career"
+    ],
+    "input_sha256": "2aab0d1656b40f82cb97dd82a80858c4d795492c0ab69819710b726b9affa194"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "9303f959145f198df63d2d7ec604a9d6efcb3e8daca89e91",
+    "role": "test",
+    "input_tokens": 14374,
+    "answers": [
+      "alleged paranormal phenomena"
+    ],
+    "input_sha256": "7f16c9f2c310dbb809ebcaddd874e957e49dea49fa2530aac656f41cab2aabe3"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "5748ce1eca37fc55596e58fcff71e45363396002d28e0af9",
+    "role": "test",
+    "input_tokens": 12444,
+    "answers": [
+      "Puli Alam"
+    ],
+    "input_sha256": "a55c80876514ba395c3fff23cd9f9ced610df8b6b3a4df2c525254151d160631"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "e8ba4badc3c5d30cc0942ede8df86a72257c492c07025dab",
+    "role": "test",
+    "input_tokens": 15291,
+    "answers": [
+      "French"
+    ],
+    "input_sha256": "2a99ebbb9e51e509b4d5270a7f283868a367a034fa0b898acaf409dc27af51f4"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "7e525340152c2f4b26d7fba85c680dde7b75af77356a7c22",
+    "role": "test",
+    "input_tokens": 9926,
+    "answers": [
+      "Dracula"
+    ],
+    "input_sha256": "13eb3ebdb45c6804e2e0651759a0736d4cd87be07b21ed4b1123312ada5453ee"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "232c2ba7b8bb5f22b77e5c55961d0cd0fe673d26870e157b",
+    "role": "test",
+    "input_tokens": 15898,
+    "answers": [
+      "November"
+    ],
+    "input_sha256": "6cb0903d3238dbd393c34b49c63834e7c8f4100ac78780b8dbd1a89123652722"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "bcd98af30c2eb7ce1233459715d27f428b111d12fea529b4",
+    "role": "test",
+    "input_tokens": 9431,
+    "answers": [
+      "2006"
+    ],
+    "input_sha256": "acd7eaaca19b926e74924a536658c202eb996cefbb0442f3083012fd9ab9e714"
+  },
+  {
+    "task": "hotpotqa",
+    "id": "2bf8384417cec2f1a2d43a2602326d90a97622d87898b1cc",
+    "role": "test",
+    "input_tokens": 14232,
+    "answers": [
+      "French mathematician and physicist"
+    ],
+    "input_sha256": "293c640beca7ef6cbd3b75063710322567fd236e0252770e7b6011cb9d8ef8bb"
+  }
+]

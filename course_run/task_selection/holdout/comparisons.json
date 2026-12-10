@@ -1,0 +1,18 @@
+[
+  {
+    "task": "lcc",
+    "n": 16,
+    "gain": 8.625,
+    "wins": 7,
+    "ties": 5,
+    "losses": 4
+  },
+  {
+    "task": "multifieldqa_zh",
+    "n": 16,
+    "gain": -10.478397960610032,
+    "wins": 3,
+    "ties": 9,
+    "losses": 4
+  }
+]

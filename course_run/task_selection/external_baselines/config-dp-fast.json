@@ -1,0 +1,12 @@
+{
+  "keep_strategy": "dp_chunk",
+  "look_ahead_cnt": 8,
+  "pool_kernel_size": 13,
+  "keep_kwargs": {
+    "percentage": 0.3,
+    "chunk_size": 32,
+    "chunk": true,
+    "continuity_penalty": 0.05,
+    "recompute_interval": 0
+  }
+}
