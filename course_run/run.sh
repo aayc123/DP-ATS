@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+: "${CUDA_VISIBLE_DEVICES:?Set CUDA_VISIBLE_DEVICES to one available numeric GPU index}"
+export CUDA_DEVICE_ORDER=PCI_BUS_ID
+export PYTHONPATH="$PWD/task_selection/external_baselines/vendor${PYTHONPATH:+:$PYTHONPATH}"
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
+export VLLM_USE_MODELSCOPE=False HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 VLLM_NO_USAGE_STATS=1
+export VLLM_ATTENTION_BACKEND=FLASH_ATTN VLLM_HOST_IP=127.0.0.1 GLOO_SOCKET_IFNAME=lo
+exec "${PREFILL_PYTHON:-python3}" -u benchmark.py "$@"

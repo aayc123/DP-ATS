@@ -1,0 +1,7 @@
+-r requirements.txt
+vllm
+transformers
+sentence-transformers
+accelerate
+nltk
+tiktoken

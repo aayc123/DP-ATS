@@ -1,40 +1,61 @@
 # DP-ATS
 
-本项目研究单卡长上下文推理中的首 token 延迟与选块质量。实验在 Qwen2.5-7B-Instruct 和 NVIDIA H800 上进行。[研究报告 PDF](研究报告.pdf) · [Markdown 与原图](研究报告.md)
+本课程项目测量单卡长上下文推理的首 token 延迟与生成质量。报告包含 Qwen2.5-7B-Instruct 在 NVIDIA H800 上的六方法对照、CPU 单核性能计数和 DP 正确性验证。[研究报告 PDF](研究报告.pdf) · [Markdown 与四张原图](研究报告.md)
 
-## 从逐请求记录复现结果
+## 报告与源码对照
 
-使用 Python 3.10，绘制中文图表时安装 Noto Sans CJK 字体。下列命令在仓库根目录执行，所需输入及测量记录已随仓库提供。
+| 报告中的实验 | 实现与结果 |
+|---|---|
+| 草稿模型 8 步前瞻打分、分块、Top-K 与优化 DP | [前瞻 Worker](course_run/speculative_prefill/vllm_patch/worker/look_ahead_spec_worker.py)、[选块与 NumPy 求解器](course_run/speculative_prefill/vllm_patch/worker/token_selection.py) |
+| 原版 DP 对照、稀疏 RoPE 与 KV 长度 | [枚举求解器](course_run/reference_selection.py)、[输入重建](course_run/speculative_prefill/vllm_patch/data/input_builder.py)、[vLLM 修改文件](course_run/vllm_overlay/vllm/) |
+| Full、Top-K、两版 DP、Sentence RAG、LLMLingua-2 | [统一计时、逐步冒烟断言及输出记录](course_run/benchmark.py)、[外部压缩器](course_run/task_selection/external_baselines/compress.py)、[英文问答六方法结果](course_run/task_selection/qa_f1/secondary/summary_all6.csv) |
+| 原始输入、抽题与留出实验 | [首轮输入准备](course_run/prepare.py)、[六任务筛选](course_run/task_selection/select_tasks.py)、[英文问答留出](course_run/task_selection/qa_f1/evaluate.py) |
+| 形式化、穷举及性质验证、CPU 扩展与 perf、逐题核对与绘图 | [分析源码及结果](course_run/analysis/)、[图表](course_run/figures/) |
+
+## 从随库记录复算报告
+
+在仓库根目录操作，使用 Linux x86_64、Python 3.10 和 Noto Sans CJK 字体。命令会写入当前副本中的派生结果。保留原始实测记录作对照时，请在新的克隆副本中重测。
 
 ```bash
 python3.10 -m venv .venv
 source .venv/bin/activate
+python -m pip install --no-deps --index-url https://download.pytorch.org/whl/cpu 'torch==2.4.0'
 python -m pip install -r requirements.txt
-bash reproduce_all.sh
+bash reproduce_all.sh --audit-only
 ```
 
-脚本用 SymPy 对非负惩罚的两种前驱次序验证转移最优值相等，再从各方法的原始生成结果重算 F1、编辑相似度、保留率与 TTFT 分位数，核对五个任务中 72 对请求的位置哈希和输出 token，并生成四张图。运行会更新派生汇总和 PNG。原始推理与 CPU 性能计数的实测配置保存在 [环境快照](course_run/environment.txt) 和各实验目录的 config JSON 中。GPU 压缩组和原 CPU 求解器的性能数字使用已保存的测量记录。
+这会直接调用报告的两个求解器，执行 SymPy 递推证明、2,200 组小规模穷举和 500 组性质测试，并从随库逐请求记录重算质量与延迟，核对 72 对请求的位置哈希和输出 token，重绘四张图。
 
-| 内容 | 文件 |
-|---|---|
-| 逐请求输入、预测、CPU 求解时间与首 token 延迟 | [首轮记录](course_run/)、[任务筛选与留出](course_run/task_selection/) |
-| 结果审计、计数器与形式化验证 | [分析目录](course_run/analysis/) |
-| 独立符号验证与结果复算入口 | [reproduce_all.sh](reproduce_all.sh) |
-| 完整输入基线的独立测量源码 | [measure_full.py](measure_full.py) |
+## 重新测量 CPU 和 GPU
 
-## 重新测量完整输入基线
+**CPU。** 使用上述环境，安装与内核匹配的 Linux perf 及 taskset，确认当前用户有权采集硬件事件。脚本优先绑定 CPU 36，可用 `PREFILL_PIN_CPU` 指定允许使用的逻辑 CPU。单核扩展曲线覆盖 64–1,833 块，并在 512 块下测量硬件计数。
 
-使用 Linux x86_64、Python 3.10、支持 CUDA 12.1 的 NVIDIA 驱动及一张空闲 H800 80 GB。创建单独环境并准备主模型，然后选择一组输入。模型 SHA-256 清单覆盖分片、配置和分词器。输出文件需要使用新路径。
+```bash
+perf stat -e cycles,instructions,L1-dcache-load-misses -- true
+bash reproduce_all.sh --verify-only
+```
+
+**GPU 环境。** 全流程使用一张空闲的 H800 SXM 80 GB、支持 CUDA 12.1 的驱动，以及上述 CPU perf 条件。准备阶段需联网，并安装 curl、unzip。新建独立 Python 3.10 环境，安装脚本会在这个环境中应用五个 vLLM 0.6.3.post1 源码修改，并安装两个外部基线的依赖。首次运行以同一用户预取 NLTK 和 tiktoken 资源。原始软硬件配置见 [环境快照](course_run/environment.txt) 和报告第六节。
 
 ```bash
 python3.10 -m venv .venv-gpu
 source .venv-gpu/bin/activate
-python -m pip install -c course_run/environment.txt vllm==0.6.3.post1 transformers==4.50.2 huggingface_hub==0.36.2
-export TARGET_MODEL="$PWD/models/Qwen2.5-7B-Instruct"
-hf download Qwen/Qwen2.5-7B-Instruct --revision a09a35458c702b33eeacc393d103063234e8bc28 --local-dir "$TARGET_MODEL"
-manifest="$PWD/course_run/target.sha256"
-(cd "$TARGET_MODEL" && sha256sum -c "$manifest")
-CUDA_VISIBLE_DEVICES=0 VLLM_ATTENTION_BACKEND=FLASH_ATTN python measure_full.py --model "$TARGET_MODEL" --split primary --output full-primary.jsonl
+bash setup_gpu.sh
+python fetch_draft.py
+python course_run/task_selection/external_baselines/fetch.py rag
+python course_run/task_selection/external_baselines/fetch.py lingua
+export PREFILL_TARGET="$PWD/models/Qwen2.5-7B-Instruct"
+hf download Qwen/Qwen2.5-7B-Instruct --revision a09a35458c702b33eeacc393d103063234e8bc28 --local-dir "$PREFILL_TARGET"
+mkdir -p longbench
+curl -fL --retry 2 https://huggingface.co/datasets/zai-org/LongBench/resolve/main/data.zip -o longbench/data.zip
+unzip -qo longbench/data.zip -d longbench
+export LONGBENCH_DATA="$PWD/longbench/data"
 ```
 
-`primary` 先独立预热，再对 Qasper 和 HotpotQA 的正式题正反序各测一遍。`holdout` 运行 LCC 与 MultiFieldQA-ZH，`qa` 运行 MultiFieldQA-EN，后两组各测一遍。TTFT 从提交预分词输入之前计时，到引擎第一次返回生成 token 截止。环境和设备负载会影响实测数值。AI 辅助范围见报告第七节，复算和符号验证在本地运行。
+**执行测量。** 将以下命令中的 0 换成空闲卡号。已有主模型、草稿模型和 LongBench 原文时可分别设置 `PREFILL_TARGET`、`PREFILL_DRAFT` 和 `LONGBENCH_DATA`。脚本核验主模型和九个数据文件的 SHA-256，重建输入，运行逐步解码冒烟测试、Qasper/HotpotQA 对照、任务筛选、留出集和两项外部基线，再完成 CPU 测量与报告审计。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 bash reproduce_all.sh --full
+```
+
+单独检查优化路径可运行 `CUDA_VISIBLE_DEVICES=0 bash course_run/run.sh dp-fast --smoke`。输出在对应实验目录的 `results-*.jsonl`、汇总表和 `course_run/analysis/`。质量与等价性按实测输出计算，绝对耗时与硬件计数受机器和负载影响。

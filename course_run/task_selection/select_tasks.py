@@ -9,9 +9,19 @@ from pathlib import Path
 from statistics import mean, median
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from prepare import DATA, MODEL, TEMPLATES
+
 TASKS = {"lcc": ("code_sim_score", 64), "repobench-p": ("code_sim_score", 64),
          "samsum": ("rouge_score", 128), "multifieldqa_en": ("qa_f1_score", 64),
          "multifieldqa_zh": ("qa_f1_zh_score", 64), "dureader": ("rouge_zh_score", 128)}
+RAW = {"lcc", "repobench-p", "samsum"}
+SIZES = {"screen": 8, "holdout": 16}
+
+
+def digest(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
 
 def load_rows(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
@@ -20,6 +30,46 @@ def load_rows(path):
 def save_rows(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+
+
+def prepare():
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
+    prompts = json.loads(TEMPLATES.read_text())
+    screens, reserves = [], []
+    manifest = []
+    for task, (_, limit) in TASKS.items():
+        rows = load_rows(DATA / f"{task}.jsonl")
+        rows.sort(key=lambda r: digest(f"dp-course-screen-v1/{task}/{r['_id']}"))
+        seen = set()
+        accepted = []
+        for row in rows:
+            context_hash = digest(row["context"])
+            if context_hash in seen:
+                continue
+            prompt = prompts[task].format(**row)
+            ids = (tok.encode(prompt, add_special_tokens=False) if task in RAW else
+                   tok.apply_chat_template([{"role": "user", "content": prompt}],
+                                           tokenize=True, add_generation_prompt=True))
+            if not 2048 <= len(ids) <= 16384:
+                continue
+            seen.add(context_hash)
+            accepted.append(dict(task=task, id=row["_id"], context_sha256=context_hash,
+                                 input_sha256=digest(json.dumps(ids)), input_tokens=len(ids),
+                                 prompt_ids=ids, answers=row["answers"], max_new_tokens=limit,
+                                 stop="\n" if task == "samsum" else None))
+            if len(accepted) == sum(SIZES.values()) + 2:
+                break
+        assert len(accepted) == sum(SIZES.values()) + 2, (task,len(accepted))
+        pivot = SIZES["screen"] + 1
+        for split, portion, out in [("screen",accepted[:pivot],screens),("holdout",accepted[pivot:],reserves)]:
+            for i, r in enumerate(portion):
+                r["role"] = "warmup" if i == 0 else "test"
+                out.append(r)
+                manifest.append(dict(split=split, **{k:v for k,v in r.items() if k not in ("answers","prompt_ids")}))
+    save_rows(HERE / "screen/inputs.jsonl", screens)
+    save_rows(HERE / "reserved.jsonl", reserves)
+    save_rows(HERE / "manifest.jsonl", manifest)
 
 
 def score(split, modes):
@@ -79,3 +129,20 @@ def score(split, modes):
     return comparisons
 
 
+def shortlist():
+    screening = score("screen", ["topk", "dp-fast"])
+    selected = [r["task"] for r in screening if r["gain"] > 1e-8][:2]
+    (HERE / "shortlist.json").write_text(json.dumps(selected))
+    save_rows(HERE / "holdout/inputs.jsonl", [r for r in load_rows(HERE / "reserved.jsonl") if r["task"] in selected])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("stage", choices=("prepare","shortlist","report"))
+    stage = parser.parse_args().stage
+    if stage == "prepare":
+        prepare()
+    elif stage == "shortlist":
+        shortlist()
+    elif json.loads((HERE / "shortlist.json").read_text()):
+        score("holdout", ["full","topk","dp-ref","dp-fast"])

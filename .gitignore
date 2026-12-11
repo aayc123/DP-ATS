@@ -1,4 +1,7 @@
 .venv*/
 __pycache__/
-models/
+/models/
 full-*.jsonl
+longbench/
+course_run/task_selection/external_baselines/vendor/
+*.log

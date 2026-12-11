@@ -9,12 +9,30 @@ import sys
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent.parent))
+from prepare import DATA, MODEL, TEMPLATES
 sys.path.insert(0, str(HERE.parent))
 from metrics import code_sim_score
 
 
 def read(path):
     return list(map(json.loads, path.read_text().splitlines()))
+
+
+def prepare():
+    from transformers import AutoTokenizer
+    tokenizer = AutoTokenizer.from_pretrained(MODEL, local_files_only=True)
+    source = {r["_id"]:r for r in read(DATA / "lcc.jsonl")}
+    template = json.loads(TEMPLATES.read_text())["lcc"]
+    selected = [r for r in read(HERE.parent / "holdout/inputs.jsonl") if r["task"] == "lcc"]
+    assert len(selected) == 17
+    with (HERE / "inputs.jsonl").open("w") as out:
+        for s in selected:
+            raw = source[s["id"]]
+            ids = tokenizer.encode(template.format(**raw), add_special_tokens=False)
+            assert ids == s["prompt_ids"] and hashlib.sha256(raw["context"].encode()).hexdigest() == s["context_sha256"]
+            s.update(context=raw["context"], query=raw["input"], template=template)
+            out.write(json.dumps(s) + "\n")
 
 
 def save(name, rows):
@@ -46,3 +64,10 @@ def summarize():
         print(s)
 
 
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("stage",choices=("prepare","summarize"))
+    if parser.parse_args().stage == "prepare":
+        prepare()
+    else:
+        summarize()
