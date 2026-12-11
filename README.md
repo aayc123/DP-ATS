@@ -59,3 +59,14 @@ CUDA_VISIBLE_DEVICES=0 bash reproduce_all.sh --full
 ```
 
 单独检查优化路径可运行 `CUDA_VISIBLE_DEVICES=0 bash course_run/run.sh dp-fast --smoke`。输出在对应实验目录的 `results-*.jsonl`、汇总表和 `course_run/analysis/`。质量与等价性按实测输出计算，绝对耗时与硬件计数受机器和负载影响。
+
+## H800 PCIe 独立环境复测
+
+2026-12-11 在同一服务器的新建 Python 环境中，用一张 H800 PCIe 80 GB 重新运行了报告中的全部实验组，共得到 496 条正式请求记录。留出阶段因共享设备的可用显存变化中断一次，从受影响的方法重新运行后完成。新测量中，两版 DP 在五个任务的 72 对请求上均选中相同位置并生成相同 token。优化 DP 在 LCC 的 ES 为 70.06，在 MultiFieldQA-EN 的 F1 为 72.21。报告所载 H800 SXM 的对应原测值为 69.38 和 70.30。
+
+[复测原始记录与汇总](rechecks/h800-pcie.tar.gz) 包含全部 26 份逐请求结果及本次有变化的派生数据。要复核 PCIe 结果，在另一个干净克隆的根目录执行以下命令，使用上文的 CPU 审计环境。归档解压会覆盖该副本的测量记录。
+
+```bash
+tar -xzf rechecks/h800-pcie.tar.gz
+bash reproduce_all.sh --audit-only
+```
